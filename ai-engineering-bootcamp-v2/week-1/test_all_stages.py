@@ -20,9 +20,15 @@ def free_port() -> int:
 
 
 def start_server(module: str, port: int) -> subprocess.Popen:
+    venv_uvicorn = (
+        WORKDIR / ".venv" / "Scripts" / "uvicorn.exe"
+        if sys.platform == "win32"
+        else WORKDIR / ".venv" / "bin" / "uvicorn"
+    )
+    cmd = [str(venv_uvicorn)] if venv_uvicorn.exists() else [sys.executable, "-m", "uvicorn"]
     return subprocess.Popen(
         [
-            str(WORKDIR / ".venv/bin/uvicorn"),
+            *cmd,
             f"{module}:app",
             "--host",
             "127.0.0.1",
